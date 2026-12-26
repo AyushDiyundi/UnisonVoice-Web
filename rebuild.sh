@@ -22,7 +22,10 @@ mkdir -p deploy/site
 rm -rf deploy/site/app
 cp -r app-src/build/web deploy/site/app
 
-echo "== 3/3 Strip source maps =="
+echo "== 3/3 Strip source maps and the unused intro video =="
 find deploy/site -name "*.map" -delete
+# The DEMO build never plays the in-app splash (the web page shows the WebP);
+# the mp4 stays bundled for non-demo builds only, so strip it here.
+rm -f deploy/site/app/assets/assets/video/logo-entre.mp4
 
 echo "DONE — serve with:  cd deploy/site && python -m http.server 8123 --bind 127.0.0.1"

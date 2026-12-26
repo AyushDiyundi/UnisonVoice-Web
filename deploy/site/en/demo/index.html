@@ -36,8 +36,8 @@
     <div class="phone">
       <div class="frame">
         <iframe id="app" src="../../app/" title="Unison Voice Demo-App"></iframe>
-        <video id="splash" src="../../assets/logo-entre.mp4" muted playsinline autoplay
-               style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scale(1.25);z-index:4;background:#081827"></video>
+        <img id="splash" src="../../assets/logo-entre.webp" alt=""
+             style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scale(1.25);z-index:4;background:#081827">
 <div class="loading" id="loading">App is starting …</div>
       </div>
     </div>
@@ -83,28 +83,92 @@
 </main>
 
 
-<script>
-  // Logo splash: plays muted once in full, then fades into the demo. Skipped
-  // with reduced motion; never blocks the app if the video fails.
-  (function(){
-    var v=document.getElementById('splash');
-    if(!v) return;
-    var done=false;
-    function hide(){
-      if(done) return; done=true;
-      v.style.transition='opacity .4s';
-      v.style.opacity='0';
-      setTimeout(function(){ v.remove(); },450);
-    }
-    try{
-      if(matchMedia('(prefers-reduced-motion: reduce)').matches){ v.remove(); return; }
-      v.addEventListener('ended',hide);
-      v.addEventListener('error',hide);
-      setTimeout(hide,20000);
-      var p=v.play(); if(p&&p.catch) p.catch(hide);
-    }catch(e){ hide(); }
-  })();
-  </script>
+ html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../assets/icon.png">
+<title>Unison Voice – Team-Demo</title>
+<link rel="preload" href="../../assets/fonts/Manrope.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="../../assets/fonts/Fraunces-Italic.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../../styles.css">
+<link rel="stylesheet" href="../../demo.css">
+</head>
+<body>
+<header>
+  <a class="skip" href="#main">Skip to content</a>
+  <a href="../index.html" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit">
+    <img src="../../assets/icon.png" alt="Unison Voice logo" style="width:38px;height:38px;border-radius:10px">
+    <span class="wordmark"><b>UNISON</b> <span>VOICE</span></span>
+  </a>
+  <nav aria-label="Main navigation">
+    <a href="../index.html">Home</a>
+    <a href="../project.html">Project</a>
+    <a href="index.html" aria-current="page">Demo</a>
+    <a href="../team.html">Team</a>
+    <a href="../contact.html">Contact</a>
+  </nav>
+  <a class="lang" href="../../demo/" hreflang="de" aria-label="Zur deutschen Version wechseln">DE</a>
+  <div class="banner">Demo: simulated, nothing is recorded.</div>
+</header>
+
+<main id="main">
+  <nav id="menu" aria-label="Screens and states"></nav>
+
+  <section class="stage" aria-label="Phone preview">
+    <div class="phone">
+      <div class="frame">
+        <iframe id="app" src="../../app/" title="Unison Voice Demo-App"></iframe>
+        <img id="splash" src="../../assets/logo-entre.webp" alt=""
+             style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scale(1.25);z-index:4;background:#081827">
+<div class="loading" id="loading">App is starting …</div>
+      </div>
+    </div>
+    <div class="stagebtns">
+      <button class="primary" id="restart">↻ Restart</button>
+      <button class="sizebtn" data-size="390">iPhone 390</button>
+      <button class="sizebtn" data-size="412">Android 412</button>
+    </div>
+  </section>
+
+  <aside aria-label="Explanations and tour">
+    <div class="panel">
+      <h3 id="info-title">What am I looking at?</h3>
+      <p id="info-de"></p>
+      <p class="en" id="info-en"></p>
+      <span class="badge" id="info-badge"></span>
+    </div>
+    <div class="tour">
+      <div class="step" id="tour-step">Tour</div>
+      <p id="tour-de"></p>
+      <p class="en" id="tour-en"></p>
+      <div class="btns">
+        <button id="tour-back">Back</button>
+        <button id="tour-next" class="primary">Next</button>
+      </div>
+    </div>
+  </aside>
+
+  <section class="textwalkthrough" aria-labelledby="tw-heading">
+    <div class="tw-card">
+      <h2 id="tw-heading">Demo without graphics: the steps as text</h2>
+      <p>The prototype is a graphical application and only partially usable with screen readers. The same steps as text:</p>
+      <ol class="tw-steps">
+      <li><b>1. Consent.</b> Two separate switches (cloud, storing); both off is a valid start. Continue opens the app.</li>
+      <li><b>2. Home.</b> Three paths: Talk, Words, Settings.</li>
+      <li><b>3. Talk.</b> Hold the microphone, speak a German sentence. The wave shows you are heard. Nothing is recorded.</li>
+      <li><b>4. Review.</b> Recognised text, suggestion, alternatives, confidence. Speak says the sentence, Cancel goes back.</li>
+      <li><b>5. Settings.</b> Output mode (direct, review first, text only), language, operation.</li>
+      <li><b>6. Privacy.</b> Withdraw consent or delete all data, at any time.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+
+<script src="../../splash.js"></script>
 <script src="../../app.js?v=2"></script>
 </body>
 </html>
