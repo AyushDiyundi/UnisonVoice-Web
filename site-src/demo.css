@@ -1,0 +1,89 @@
+/* Demo shell styles, shared by /demo/ and /en/demo/. Design tokens come
+   from styles.css (single source of truth). */
+    *{box-sizing:border-box; margin:0}
+  html,body{height:100%}
+  body{
+    font-family:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+    background:var(--weiss); color:var(--text);
+    display:flex; flex-direction:column;
+  }
+  header{
+    display:flex; align-items:center; gap:12px; padding:12px 20px;
+    border-bottom:1px solid var(--line); flex:none;
+  }
+  .logo{
+    width:34px; height:34px; border-radius:9px; background:var(--text);
+    display:grid; place-items:center; flex:none;
+  }
+  .wordmark{font-weight:800; font-size:17px; letter-spacing:.02em}
+  .wordmark span{color:var(--petrol)}
+  .banner{
+    margin-left:auto; font-size:12.5px; font-weight:700; color:var(--petrol);
+    background:var(--eis); border:1px solid var(--ozean); border-radius:999px;
+    padding:6px 14px; white-space:nowrap;
+  }
+  main{
+    flex:1; display:grid; grid-template-columns:250px minmax(0,1fr) 320px;
+    gap:20px; padding:20px; width:100%; max-width:1440px; margin:0 auto;
+    min-height:0;
+  }
+  nav{overflow-y:auto; padding-right:4px}
+  nav h2{font-size:11.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--ozean); margin:14px 0 6px}
+  nav h2:first-child{margin-top:0}
+  nav button{
+    display:block; width:100%; text-align:left; font:inherit; font-size:13.5px; font-weight:600;
+    color:var(--text); background:none; border:0; border-radius:10px; padding:7px 10px; cursor:pointer;
+  }
+  nav button:hover{background:var(--eis)}
+  nav button[aria-current="true"]{background:var(--eis); color:var(--petrol); font-weight:800}
+  nav button .dot{display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:8px; vertical-align:1px}
+  .dot.ok{background:#1B8A5A} .dot.sim{background:var(--ozean)} .dot.plan{background:#C6D6DE}
+  .stage{display:flex; flex-direction:column; align-items:center; gap:12px; min-width:0}
+  .phone{
+    width:390px; max-width:100%; height:100%; min-height:560px; max-height:844px;
+    border-radius:40px; background:#0B1B26; padding:10px; position:relative; flex:none;
+    box-shadow:0 24px 60px rgba(33,69,92,.22);
+  }
+  .frame{width:100%; height:100%; border-radius:32px; overflow:hidden; position:relative; background:var(--weiss)}
+  .frame iframe{width:100%; height:100%; border:0; display:block}
+  .loading{
+    position:absolute; inset:0; display:grid; place-items:center; background:var(--weiss);
+    font-size:13px; font-weight:700; color:var(--ozean); z-index:2;
+    transition:opacity .3s;
+  }
+  .loading.hidden{opacity:0; pointer-events:none}
+  .stagebtns{display:flex; gap:8px; flex:none}
+  .stagebtns button, aside .tour button{
+    font:inherit; font-size:13px; font-weight:800; border-radius:10px; padding:8px 14px; cursor:pointer;
+    border:1.5px solid var(--petrol); background:var(--weiss); color:var(--petrol);
+  }
+  .stagebtns button.primary{background:var(--petrol); color:var(--weiss)}
+  aside{overflow-y:auto}
+  .panel{background:var(--eis); border-radius:16px; padding:14px 16px; margin-bottom:12px}
+  .panel h3{font-size:14px; font-weight:800; margin-bottom:6px}
+  .panel p{font-size:13px; line-height:1.55}
+  .panel .en{color:#5F7A88; font-size:12px; margin-top:4px}
+  .badge{display:inline-block; font-size:11px; font-weight:800; border-radius:999px; padding:3px 10px; margin-top:8px}
+  .badge.ok{background:#DFF3E9; color:#1B8A5A} .badge.sim{background:#D7F0F7; color:var(--ozean)} .badge.plan{background:#EDF2F5; color:#5F7A88}
+  .tour{border:1.5px solid var(--petrol); border-radius:16px; padding:14px 16px}
+  .tour .step{font-size:11.5px; font-weight:800; color:var(--ozean); letter-spacing:.06em}
+  .tour p{margin:6px 0; font-size:13px; line-height:1.5}
+  .tour .en{color:#5F7A88; font-size:12px; margin-bottom:10px}
+  .tour .btns{display:flex; gap:8px}
+  .tour button.primary{background:var(--petrol); color:var(--weiss)}
+  .tour button:disabled{border-color:#C6D6DE; color:#8AA6B5; cursor:not-allowed}
+  @media (max-width:900px){
+    header{flex-wrap:wrap}
+    /* Let the page grow with content: the flex column otherwise clips the
+       aside (tour, info panel) below the scrollable area on phones. */
+    body{min-height:0}
+    main{flex:0 0 auto; grid-template-columns:1fr; padding:10px; gap:12px}
+    nav{order:2; max-height:32vh}
+    .phone{width:100%; height:70vh; min-height:420px; border-radius:0; padding:0; box-shadow:none; background:none}
+    .frame{border-radius:0}
+    aside{order:3}
+    .banner{order:3;margin:8px 0 0;margin-left:0;flex-basis:100%;white-space:normal;text-align:center;font-size:12px}
+    .stagebtns .sizebtn{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important; animation:none!important}}
+  

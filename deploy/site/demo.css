@@ -86,4 +86,4 @@
     .stagebtns .sizebtn{display:none}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important; animation:none!important}}
-  :focus-visible{outline:3px solid var(--ozean); outline-offset:2px}
+  

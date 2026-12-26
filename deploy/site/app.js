@@ -82,11 +82,10 @@
       en: 'End of the tour. “Restart” resets the demo — nothing was stored or recorded.' },
   ];
 
-  var STATUS_LABEL = {
-    ok: 'Funktioniert heute',
-    sim: 'Simuliert',
-    plan: 'Geplant',
-  };
+  var EN = document.documentElement.lang === 'en';
+  var STATUS_LABEL = EN
+    ? { ok: 'Works today', sim: 'Simulated', plan: 'Planned' }
+    : { ok: 'Funktioniert heute', sim: 'Simuliert', plan: 'Geplant' };
 
   var iframe = document.getElementById('app');
   var loading = document.getElementById('loading');
@@ -187,11 +186,11 @@
     step = i;
     var s = TOUR[i];
     var item = ITEMS.filter(function (x) { return x.id === s.item; })[0];
-    elStep.textContent = 'Tour · Schritt ' + (i + 1) + ' von ' + TOUR.length;
+    elStep.textContent = EN ? 'Tour · step ' + (i + 1) + ' of ' + TOUR.length : 'Tour · Schritt ' + (i + 1) + ' von ' + TOUR.length;
     elDe.textContent = s.de;
     elEn.textContent = s.en;
     btnBack.disabled = i === 0;
-    btnNext.textContent = i === TOUR.length - 1 ? 'Fertig' : 'Weiter';
+    btnNext.textContent = i === TOUR.length - 1 ? (EN ? 'Done' : 'Fertig') : (EN ? 'Next' : 'Weiter');
     go(item); // every TOUR id exists in ITEMS by construction
   }
 

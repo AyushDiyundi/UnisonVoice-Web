@@ -1,0 +1,168 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:web_socket_channel/web_socket_channel.dart';
+
+import 'server_endpoint.dart';
+import 'speech_translation_service.dart';
+
+/// Transport abstraction so the cloud service is testable without a server.
+abstract interface class SocketConnection {
+  Future<void> connect(Uri uri);
+  void send(dynamic data);
+  Stream<dynamic> get messages;
+  Future<void> close();
+}
+
+class WebSocketConnection implements SocketConnection {
+  WebSocketChannel? _channel;
+  final _controller = StreamController<dynamic>.broadcast();
+
+  @override
+  Future<void> connect(Uri uri) async {
+    _channel = WebSocketChannel.connect(uri);
+    _channel!.stream.listen(
+      (data) => _controller.add(data),
+      onError: _controller.addError,
+      onDone: () => _controller.close(),
+    );
+    await _channel!.ready;
+  }
+
+  @override
+  void send(dynamic data) => _channel!.sink.add(data);
+
+  @override
+  Stream<dynamic> get messages => _controller.stream;
+
+  @override
+  Future<void> close() async {
+    await _channel?.sink.close();
+  }
+}
+
+/// Cloud engine: implements the /ws/translate protocol from the server side
+/// (session_start → PCM frames → utterance_end → transcript_result + WAV).
+class CloudSpeechTranslationService implements SpeechTranslationService {
+  CloudSpeechTranslationService({
+    required SocketConnection socket,
+    Uri Function()? serverUri,
+  })  : _socket = socket,
+        _serverUri = serverUri ?? (() => Uri.parse('ws://$defaultServerHost/ws/translate'));
+
+  final SocketConnection _socket;
+  final Uri Function() _serverUri;
+  Completer<TranscriptResult> _resultCompleter = Completer<TranscriptResult>();
+  Completer<Uint8List> _synthWav = Completer<Uint8List>();
+  Completer<void> _synthEnd = Completer<void>();
+  bool _started = false;
+  StreamSubscription<dynamic>? _subscription;
+
+  /// Test hook: feed a server JSON message.
+  void handleServerMessage(String text) => _onData(text);
+
+  /// Test hook: feed a server binary frame.
+  void handleServerBinary(Uint8List bytes) => _onBinary(bytes);
+
+  void _attach() {
+    _subscription?.cancel();
+    _subscription = _socket.messages.listen(
+      (data) {
+        if (data is Uint8List) {
+          _onBinary(data);
+        } else if (data is String) {
+          _onData(data);
+        }
+      },
+      onError: (Object e) {
+        if (!_resultCompleter.isCompleted) {
+          _resultCompleter.completeError(e);
+        }
+      },
+    );
+  }
+
+  void _onData(String text) {
+    final msg = jsonDecode(text) as Map<String, dynamic>;
+    switch (msg['type']) {
+      case 'transcript_result':
+        final candidates = (msg['candidates'] as List).cast<String>();
+        _resultCompleter.complete(TranscriptResult(
+          raw: msg['raw'] as String,
+          normalized: msg['normalized'] as String,
+          candidates: candidates,
+          confidence: (msg['confidence'] as num).toDouble(),
+        ));
+      case 'tts_end':
+        if (!_synthEnd.isCompleted) _synthEnd.complete();
+      case 'error':
+        // A server error must not leave finishUtterance hanging until the
+        // ACK timeout: fail the pending future instead.
+        if (!_resultCompleter.isCompleted) {
+          _resultCompleter.completeError(
+            StateError('server error: ${msg['message'] ?? 'unknown'}'),
+          );
+        }
+      default:
+        // session_ready and other informational messages: nothing to do.
+        break;
+    }
+  }
+
+  void _onBinary(Uint8List bytes) {
+    if (!_synthWav.isCompleted) {
+      _synthWav.complete(bytes);
+    }
+  }
+
+  @override
+  Future<void> start(SessionConfig cfg) async {
+    // Fresh completers per session: the one-shot fields otherwise return the
+    // previous utterance's transcript/WAV on the second round.
+    _resultCompleter = Completer<TranscriptResult>();
+    _synthWav = Completer<Uint8List>();
+    _synthEnd = Completer<void>();
+    await _socket.connect(_serverUri());
+    _attach();
+    _socket.send(jsonEncode({
+      'type': 'session_start',
+      'device_token': cfg.deviceToken,
+      'cloud_consent': cfg.cloudConsent,
+      'language': 'de',
+      'glossary': cfg.glossary,
+      'correction_pairs': cfg.correctionPairs,
+    }));
+    _started = true;
+  }
+
+  @override
+  void addFrame(Uint8List pcm) {
+    if (_started) _socket.send(pcm);
+  }
+
+  @override
+  Future<TranscriptResult> finishUtterance() async {
+    _socket.send(jsonEncode({'type': 'utterance_end'}));
+    // v2.1 flow: result only; audio comes via synthesize after confirmation.
+    return _resultCompleter.future;
+  }
+
+  @override
+  Future<Uint8List?> synthesize(String text) async {
+    // Per call: one-shot completers would hand back the previous WAV on the
+    // second Speak press of the same session.
+    _synthWav = Completer<Uint8List>();
+    _synthEnd = Completer<void>();
+    _socket.send(jsonEncode({'type': 'synthesize', 'text': text}));
+    final wav = await _synthWav.future;
+    await _synthEnd.future;
+    return wav;
+  }
+
+  @override
+  Future<void> close() async {
+    await _subscription?.cancel();
+    await _socket.close();
+  }
+}

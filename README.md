@@ -59,11 +59,32 @@ python -m http.server 8123 --bind 127.0.0.1
 deploy/site/        the finished static website (German and English)
 deploy/site/app/    the Flutter demo build (DEMO_MODE, simulated AI)
 deploy/site/demo/   the demo page with the phone frame
+site-src/           website source (pages, styles, scripts) — rebuilds deploy/site
+app-src/            Flutter app source — rebuilds deploy/site/app
+rebuild.sh          rebuilds everything from source (needs Flutter 3.x + Python 3)
 netlify.toml        publishes deploy/site without a build
 _headers            security headers (CSP, noindex, nosniff)
 amplify.yml         AWS Amplify hosting configuration
 customHttp.yml      the same headers for Amplify
 ```
+
+## Rebuild from source
+
+```bash
+./rebuild.sh
+```
+
+Runs standalone: needs Flutter 3.x and Python 3, nothing from any other
+repository. Step 1 builds the demo app from `app-src/` (DEMO_MODE), step 2
+refreshes `deploy/site/` from `site-src/`, step 3 strips source maps.
+
+## Licences
+
+This project is MIT-licensed (see `LICENSE`). Third-party assets carry their
+own licences: the **Manrope** and **Fraunces** fonts (SIL Open Font License),
+and the Flutter framework and packages used by the demo build (see
+`deploy/site/app/assets/NOTICES` for the compiled notices). The Unison Voice
+logo and the intro video are © the Unison Voice project team.
 
 ---
 
