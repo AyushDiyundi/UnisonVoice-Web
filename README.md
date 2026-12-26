@@ -15,6 +15,8 @@
 
 <p align="center"><a href="deploy/site/assets/logo-entre.mp4">▶ Full intro video (MP4)</a></p>
 
+<p align="center"><a href="https://unisonvoice.netlify.app/">🌐 Live website</a></p>
+
 Unison Voice is a personal AI speech assistant. It helps adults with motor speech
 disorders, such as dysarthria or apraxia of speech, be understood in everyday
 conversations in German. A research project by four students at DHBW (INDIS 2026)

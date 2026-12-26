@@ -204,4 +204,73 @@
 
   buildMenu();
   showTourStep(0); // showTourStep navigates; a second go() would reload twice
+
+  // Phone layout: move the tour card above the phone and let it auto-rotate.
+  // Rotation only updates the tour TEXT — it never navigates the phone, so a
+  // step change can never interrupt somebody using the app.
+  var phoneLayout = matchMedia('(max-width:900px)');
+  var tourCard = document.querySelector('.tour');
+  var stage = document.querySelector('.stage');
+  var tourHome = tourCard.parentNode;
+  function placeTour() {
+    if (phoneLayout.matches) {
+      stage.parentNode.insertBefore(tourCard, stage);
+    } else if (tourCard.parentNode !== tourHome) {
+      tourHome.appendChild(tourCard);
+    }
+  }
+  placeTour();
+  if (phoneLayout.addEventListener) phoneLayout.addEventListener('change', placeTour);
+
+  var rotating = false;
+  var rotateTimer = null;
+  function setRotating(on) {
+    if (on === rotating) return;
+    rotating = on;
+    if (rotateTimer) { clearInterval(rotateTimer); rotateTimer = null; }
+    if (on && !EN_REDUCE_MOTION()) startRotate();
+    var pauseBtn = document.getElementById('tour-pause');
+    if (pauseBtn) pauseBtn.textContent = on ? (EN ? 'Pause' : 'Pause') : (EN ? 'Resume' : 'Weiter');
+  }
+  function EN_REDUCE_MOTION() {
+    try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+  }
+  function startRotate() {
+    rotateTimer = setInterval(function () {
+      showTourTextOnly((step + 1) % TOUR.length);
+    }, 6000);
+  }
+  // Text-only advance: updates the tour card without navigating the app.
+  function showTourTextOnly(i) {
+    step = i;
+    var s = TOUR[i];
+    elStep.textContent = (EN ? 'Tour · step ' : 'Tour · Schritt ') + (i + 1) +
+      (EN ? ' of ' : ' von ') + TOUR.length;
+    elDe.textContent = s.de;
+    elEn.textContent = s.en;
+    btnBack.disabled = i === 0;
+    btnNext.textContent = i === TOUR.length - 1 ? (EN ? 'Done' : 'Fertig') : (EN ? 'Next' : 'Weiter');
+  }
+  if (phoneLayout.matches && !EN_REDUCE_MOTION()) setRotating(true);
+
+  // Pause rotation while the user touches the card or the phone.
+  ['touchstart', 'mousedown'].forEach(function (evt) {
+    [tourCard, document.querySelector('.phone')].forEach(function (el) {
+      if (el) el.addEventListener(evt, function () { setRotating(false); }, { passive: true });
+    });
+  });
+  var pauseBtn = document.createElement('button');
+  pauseBtn.id = 'tour-pause';
+  pauseBtn.type = 'button';
+  pauseBtn.setAttribute('aria-pressed', 'false');
+  pauseBtn.textContent = 'Pause';
+  pauseBtn.addEventListener('click', function () {
+    setRotating(!rotating);
+    pauseBtn.setAttribute('aria-pressed', String(rotating));
+  });
+  if (phoneLayout.matches) {
+    document.querySelector('.tour .btns').appendChild(pauseBtn);
+  } else {
+    tourCard = tourCard; // desktop keeps the manual tour, no pause button
+  }
 })();

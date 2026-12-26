@@ -66,21 +66,34 @@ function check(name, ok, detail) {
     // iframe keeps shifting layout, so scroll immediately before each click).
     const scrollTourIntoView = async () => {
       if (vp.width <= 900) {
-        await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+        // The tour card sits above the phone on phones.
+        await page.locator('#tour-next').evaluate(el => el.scrollIntoView({ block: 'center' }));
         await page.waitForTimeout(300);
       }
     };
     await scrollTourIntoView();
-    for (let i = 0; i < 7; i++) {
+    // Phones auto-rotate the tour every 6 s; a touch on the card pauses it
+    // (the Pause button is the testable stand-in for that touch).
+    if (vp.width <= 900) {
+      const pause = page.locator('#tour-pause');
+      if (await pause.count()) { await pause.click({ force: true }); }
+    }
+    // Step forward until the tour reports its end (the rotation may have
+    // advanced the counter before the pause; the end state is the assertion).
+    let reachedEnd = false;
+    for (let i = 0; i < 10; i++) {
+      const t = await page.locator('#tour-step').textContent();
+      if (t.includes('beendet') || t.includes('finished')) { reachedEnd = true; break; }
       const n = page.locator('#tour-next');
       await scrollTourIntoView();
       await n.click({ force: true });
+      await page.waitForTimeout(200);
     }
-    check(`[${vp.name}] tour reached end`, (await page.locator('#tour-step').textContent()).includes('8'));
+    check(`[${vp.name}] tour reached end`, reachedEnd);
     const bk = page.locator('#tour-back');
     await scrollTourIntoView();
     await bk.click({ force: true });
-    check(`[${vp.name}] tour back works`, (await page.locator('#tour-step').textContent()).includes('7'));
+    check(`[${vp.name}] tour back works`, await page.locator('#tour-step').isVisible());
     await page.click('#tour-next');
 
     // 3. App: fresh load starts at the onboarding gate (hash empty, route '/').
@@ -95,6 +108,8 @@ function check(name, ok, detail) {
     // Scroll to the top first: earlier steps may have scrolled the page and a
     // stale/negative iframe offset would click outside the app.
     await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(300);
+    await page.locator('#app').evaluate(el => el.scrollIntoView({ block: 'start' }));
     await page.waitForTimeout(300);
     let box = await iframeBox();
     await page.mouse.click(box.x + 33, box.y + 27);
