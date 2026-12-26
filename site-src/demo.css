@@ -102,3 +102,23 @@
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important; animation:none!important}}
   
+/* Text walkthrough: centred card below the phone, spans all grid columns */
+.textwalkthrough{grid-column:1/-1; max-width:720px; margin:40px auto 0; width:100%}
+.tw-card{
+  background:var(--eis); border:1.5px solid var(--text); border-radius:16px;
+  padding:24px 28px;
+}
+.tw-card h2{font-size:18px; margin-bottom:8px}
+.tw-card p{font-size:14px; line-height:1.6; margin-bottom:12px}
+.tw-steps{list-style:none; padding:0; margin:0; display:grid; gap:12px}
+.tw-steps li{
+  background:var(--weiss); border-radius:10px; padding:10px 14px;
+  font-size:13.5px; line-height:1.55;
+}
+.tw-steps b{color:var(--petrol)}
+@media (min-width:760px){
+  .tw-steps{grid-template-columns:1fr 1fr; gap:12px 20px}
+}
+@media (max-width:900px){
+  .textwalkthrough{margin-top:12px}
+}
