@@ -15,42 +15,42 @@
 
   // status: ok = real app behaviour · sim = simulated speech/voice · plan = planned, not built
   var ITEMS = [
-    { group: 'Einwilligung & Start', id: 'onboarding', label: 'Einwilligung (beide Schalter aus)', url: APP, reload: true, status: 'ok',
+    { group: 'Einwilligung & Start', groupEn: 'Consent & Start', id: 'onboarding', label: 'Einwilligung (beide Schalter aus)', labelEn: 'Consent (both switches off)', url: APP, reload: true, status: 'ok',
       de: 'Erster Start: zwei getrennte Erlaubnisse (Cloud-Verarbeitung, Speichern). Beide Schalter aus = Offline-Modus. Nichts ist vorausgewählt.',
       en: 'First start: two separate consents (cloud processing, storing). Both off = offline mode. Nothing is pre-selected.' },
-    { group: 'Einwilligung & Start', id: 'home', label: 'Start', url: '#/', status: 'ok',
+    { group: 'Einwilligung & Start', groupEn: 'Consent & Start', id: 'home', label: 'Start', labelEn: 'Home', url: '#/', status: 'ok',
       de: 'Der Startbildschirm nach der Einwilligung. Von hier gelangst du zu Sprechen, Wörter und Einstellungen.',
       en: 'The home screen after consent. From here you reach Talk, Words and Settings.' },
 
-    { group: 'Sprechen', id: 'talk-idle', label: 'Sprechen — bereit', url: '#/talk', status: 'ok',
+    { group: 'Sprechen', groupEn: 'Speak', id: 'talk-idle', label: 'Sprechen — bereit', labelEn: 'Speak – ready', url: '#/talk', status: 'ok',
       de: 'Bereit. Tippe oder halte das Mikrofon und spreche einen Satz auf Deutsch. Die Welle zeigt, dass gehört wird.',
       en: 'Ready. Tap or hold the microphone and speak a German sentence. The wave shows that you are heard.' },
-    { group: 'Sprechen', id: 'talk-listening', label: 'Sprechen — hört zu', url: '#/talk', status: 'sim',
+    { group: 'Sprechen', groupEn: 'Speak', id: 'talk-listening', label: 'Sprechen — hört zu', labelEn: 'Speak – listening', url: '#/talk', status: 'sim',
       de: 'Während du sprichst: Die Welle bewegt sich, „Ich höre zu …“ erscheint. Die Spracheingabe ist simuliert — es wird nichts aufgenommen.',
       en: 'While you speak: the wave moves, “I’m listening …” appears. Speech input is simulated — nothing is recorded.' },
-    { group: 'Sprechen', id: 'talk-processing', label: 'Sprechen — verarbeitet', url: '#/talk', status: 'sim',
+    { group: 'Sprechen', groupEn: 'Speak', id: 'talk-processing', label: 'Sprechen — verarbeitet', labelEn: 'Speak – processing', url: '#/talk', status: 'sim',
       de: 'Nach dem Loslassen verarbeitet die App den Satz. Kurze Pause, dann erscheint der Vorschlag.',
       en: 'After releasing, the app processes the sentence. A short pause, then the suggestion appears.' },
-    { group: 'Sprechen', id: 'talk-result', label: 'Prüfen (Ergebnis)', url: '#/talk', status: 'sim',
+    { group: 'Sprechen', groupEn: 'Speak', id: 'talk-result', label: 'Prüfen (Ergebnis)', labelEn: 'Review (result)', url: '#/talk', status: 'sim',
       de: 'Der Prüfen-Bildschirm: erkannter Text, Vorschlag, Alternativen, Sicherheit. „Sprechen“ gibt den Satz aus, „Abbrechen“ zurück.',
       en: 'The review screen: recognized text, suggestion, alternatives, confidence. “Speak” says it, “Cancel” goes back.' },
-    { group: 'Sprechen', id: 'talk-error', label: 'Sprechen — Fehler', url: '#/talk?demo=error', status: 'sim',
+    { group: 'Sprechen', groupEn: 'Speak', id: 'talk-error', label: 'Sprechen — Fehler', labelEn: 'Speak – error', url: '#/talk?demo=error', status: 'sim',
       de: 'Fehlerzustand: Wenn die Verarbeitung scheitert, erscheint ein roter Hinweis mit „Erneut versuchen“.',
       en: 'Error state: if processing fails, a red notice with “Try again” appears.' },
-    { group: 'Sprechen', id: 'talk-offline', label: 'Sprechen — Offline', url: '#/talk?demo=offline', status: 'ok',
+    { group: 'Sprechen', groupEn: 'Speak', id: 'talk-offline', label: 'Sprechen — Offline', labelEn: 'Speak – offline', url: '#/talk?demo=offline', status: 'ok',
       de: 'Offline-Modus: ohne Cloud-Erlaubnis läuft alles auf dem Gerät, mit geringerer Erkennung.',
       en: 'Offline mode: without cloud consent everything runs on the device, with weaker recognition.' },
 
-    { group: 'Wörter & Einstellungen', id: 'words', label: 'Wörter (Glossar)', url: '#/words', status: 'ok',
+    { group: 'Wörter & Einstellungen', groupEn: 'Words & Settings', id: 'words', label: 'Wörter (Glossar)', labelEn: 'Words (glossary)', url: '#/words', status: 'ok',
       de: 'Das Glossar: Wörter, Phrasen und Korrekturen. Hinzufügen über das Plus, Löschen über das Papierkorb-Symbol. Bearbeiten ist geplant.',
       en: 'The glossary: terms, phrases and corrections. Add with the plus button, delete with the trash icon. Editing is planned.' },
-    { group: 'Wörter & Einstellungen', id: 'settings', label: 'Einstellungen', url: '#/settings', status: 'ok',
+    { group: 'Wörter & Einstellungen', groupEn: 'Words & Settings', id: 'settings', label: 'Einstellungen', labelEn: 'Settings', url: '#/settings', status: 'ok',
       de: 'Ausgabe-Modus (1 Direkt, 2 Mit Prüfung, 3 Nur Anzeige), Pausenlänge, Textgröße, Bewegung reduzieren, App-Sprache DE/EN.',
       en: 'Output mode (1 direct, 2 review first, 3 text only), pause length, text size, reduce motion, app language DE/EN.' },
-    { group: 'Wörter & Einstellungen', id: 'privacy', label: 'Einstellungen — Datenschutz', url: '#/settings', status: 'ok',
+    { group: 'Wörter & Einstellungen', groupEn: 'Words & Settings', id: 'privacy', label: 'Einstellungen — Datenschutz', labelEn: 'Settings – privacy', url: '#/settings', status: 'ok',
       de: 'Datenschutz: Hinweis für Gesprächspartner, Einwilligung widerrufen, alle Daten löschen. Widerrufen wirkt sofort.',
       en: 'Privacy: notice for conversation partners, withdraw consent, delete all data. Withdrawal takes effect immediately.' },
-    { group: 'Wörter & Einstellungen', id: 'data-export', label: 'Daten ansehen / Export', url: '#/settings', status: 'plan',
+    { group: 'Wörter & Einstellungen', groupEn: 'Words & Settings', id: 'data-export', label: 'Daten ansehen / Export', labelEn: 'View / Export data', url: '#/settings', status: 'plan',
       de: 'Geplant: eigene Daten ansehen, exportieren, löschen. Dieser Eintrag ist in der App noch nicht aktiv.',
       en: 'Planned: view, export and delete your own data. This entry is not active in the app yet.' },
   ];
@@ -88,6 +88,13 @@
     : { ok: 'Funktioniert heute', sim: 'Simuliert', plan: 'Geplant' };
 
   var iframe = document.getElementById('app');
+  // Banner: only the page language, never the stacked pair.
+  var banner = document.querySelector('.banner');
+  if (banner) {
+    banner.textContent = EN
+      ? 'Demo: simulated, nothing is recorded.'
+      : 'Demo: simuliert, nichts wird aufgenommen.';
+  }
   var loading = document.getElementById('loading');
   var menu = document.getElementById('menu');
   var current = null;
@@ -99,7 +106,7 @@
     });
     Object.keys(groups).forEach(function (groupName) {
       var h = document.createElement('h2');
-      h.textContent = groupName;
+      h.textContent = EN ? groups[groupName][0].groupEn : groupName;
       menu.appendChild(h);
       groups[groupName].forEach(function (item) {
         var b = document.createElement('button');
@@ -107,7 +114,7 @@
         var dot = document.createElement('span');
         dot.className = 'dot ' + item.status;
         b.appendChild(dot);
-        b.appendChild(document.createTextNode(' ' + item.label));
+        b.appendChild(document.createTextNode(' ' + (EN ? item.labelEn : item.label)));
         b.addEventListener('click', function () { go(item); });
         item.button = b;
         menu.appendChild(b);
@@ -122,9 +129,12 @@
   }
 
   function showInfo(item) {
-    document.getElementById('info-title').textContent = item.label;
+    document.getElementById('info-title').textContent = EN ? item.labelEn : item.label;
     document.getElementById('info-de').textContent = item.de;
     document.getElementById('info-en').textContent = item.en;
+    // Strict language separation: only the active language is visible.
+    document.getElementById('info-de').style.display = EN ? 'none' : 'block';
+    document.getElementById('info-en').style.display = EN ? 'block' : 'none';
     var badge = document.getElementById('info-badge');
     badge.textContent = STATUS_LABEL[item.status];
     badge.className = 'badge ' + item.status;
@@ -134,7 +144,7 @@
   // menu jumps; only items marked reload:true get a fresh app.
   function navigate(item) {
     if (item.reload) {
-      iframe.src = APP + '?r=' + Date.now();
+      iframe.src = APP + '?lang=' + (EN ? 'en' : 'de') + '&r=' + Date.now();
       showLoading();
     } else {
       iframe.contentWindow.location.hash = item.url;
@@ -189,6 +199,9 @@
     elStep.textContent = EN ? 'Tour · step ' + (i + 1) + ' of ' + TOUR.length : 'Tour · Schritt ' + (i + 1) + ' von ' + TOUR.length;
     elDe.textContent = s.de;
     elEn.textContent = s.en;
+    // Strict language separation: only the active language is visible.
+    document.getElementById('tour-de').style.display = EN ? 'none' : 'block';
+    document.getElementById('tour-en').style.display = EN ? 'block' : 'none';
     btnBack.disabled = i === 0;
     btnNext.textContent = i === TOUR.length - 1 ? (EN ? 'Done' : 'Fertig') : (EN ? 'Next' : 'Weiter');
     go(item); // every TOUR id exists in ITEMS by construction
