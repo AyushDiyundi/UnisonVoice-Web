@@ -102,7 +102,15 @@ class _AppScopeState extends State<AppScope> {
     if (mounted) setState(() {});
   }
 
-  Locale? get _localeOrNull => switch (locale.language) {
+  /// Demo pages pass their language to the app (?lang=de|en), read only in
+  /// DEMO_MODE builds; the normal app keeps its system/settings default.
+  Locale? get _demoLocale {
+    if (!kDemoMode) return null;
+    final lang = Uri.base.queryParameters['lang'];
+    return (lang == 'de' || lang == 'en') ? Locale(lang!) : null;
+  }
+
+  Locale? get _localeOrNull => _demoLocale ?? switch (locale.language) {
         'de' => const Locale('de'),
         'en' => const Locale('en'),
         _ => null,
