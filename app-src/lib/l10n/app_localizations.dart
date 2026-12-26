@@ -527,6 +527,24 @@ abstract class AppLocalizations {
   /// **'Nicht erlaubt'**
   String get consentNotAllowed;
 
+  /// No description provided for @quickYes.
+  ///
+  /// In de, this message translates to:
+  /// **'Ja'**
+  String get quickYes;
+
+  /// No description provided for @quickNo.
+  ///
+  /// In de, this message translates to:
+  /// **'Nein'**
+  String get quickNo;
+
+  /// No description provided for @quickThanks.
+  ///
+  /// In de, this message translates to:
+  /// **'Danke'**
+  String get quickThanks;
+
   /// No description provided for @consentUnavailable.
   ///
   /// In de, this message translates to:

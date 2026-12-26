@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../controller/talk_controller.dart';
 import '../l10n/app_localizations.dart';
+import '../services/demo_mode.dart';
+import '../services/sample_phrases.dart';
 import '../theme/app_theme.dart';
 import '../theme/brand.dart';
 import '../theme/motion.dart';
@@ -144,7 +146,16 @@ class _TalkScreenState extends State<TalkScreen> with SingleTickerProviderStateM
   }
 }
 
-  Widget _conversation(BuildContext context, TalkController controller,
+  /// English meaning of a German sample phrase, shown beside it when the
+/// demo runs in English. Null in German or outside DEMO_MODE.
+String? _heardMeaning(BuildContext context, String heard) {
+  if (!kDemoMode) return null;
+  final l10n = AppLocalizations.of(context);
+  if (l10n == null || l10n.quickYes != 'Yes') return null; // EN only
+  return sampleMeanings[heard.toLowerCase()] ?? sampleMeanings[heard];
+}
+
+Widget _conversation(BuildContext context, TalkController controller,
       WaveformMode waveformMode, String statusText, bool reduceMotion) {
     final l10n = AppLocalizations.of(context)!;
     final pillStyle = Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -203,8 +214,15 @@ class _TalkScreenState extends State<TalkScreen> with SingleTickerProviderStateM
               ? Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: _Pill(
-                    child: Text(heard,
-                        style: Theme.of(context).textTheme.bodyLarge),
+                    child: Column(
+                      children: [
+                        Text(heard,
+                            style: Theme.of(context).textTheme.bodyLarge),
+                        if (_heardMeaning(context, heard) != null)
+                          Text(_heardMeaning(context, heard)!,
+                              style: Theme.of(context).textTheme.bodySmall),
+                      ],
+                    ),
                   ),
                 )
               : const SizedBox(height: 40),
@@ -298,7 +316,8 @@ class _QuickPhrasesRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Z-14 fallback: saved phrases as one-tap chips.
-    const fallback = ['Ja', 'Nein', 'Danke'];
+    final l10n = AppLocalizations.of(context)!;
+    final fallback = [l10n.quickYes, l10n.quickNo, l10n.quickThanks];
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [

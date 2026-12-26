@@ -236,6 +236,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get consentNotAllowed => 'Nicht erlaubt';
 
   @override
+  String get quickYes => 'Ja';
+
+  @override
+  String get quickNo => 'Nein';
+
+  @override
+  String get quickThanks => 'Danke';
+
+  @override
   String get consentUnavailable => 'Noch nicht verfügbar';
 
   @override

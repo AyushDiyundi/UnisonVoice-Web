@@ -18,3 +18,18 @@ const sampleMatcherPhrases = <String>[
   'Zwei Brötchen bitte',
   'Ich möchte einen Termin vereinbaren',
 ];
+
+/// English meanings of the German samples, shown beside them when the demo
+/// runs in English (the spoken sentences stay German — the product is for
+/// German speech).
+const sampleMeanings = <String, String>{
+  'zwei brötchen bitte': 'two bread rolls, please',
+  'Ich brauche Hilfe.': 'I need help.',
+  'Zwei Brötchen, bitte.': 'Two bread rolls, please.',
+  'Zwei Brötchen?': 'Two bread rolls?',
+  'Ich brauche hilfe': 'I need help',
+  'termin vereinbaren': 'make an appointment',
+  'Ich möchte einen Termin vereinbaren.': 'I would like to make an appointment.',
+  'Termin vereinbaren?': 'Make an appointment?',
+  'Brauche Hilfe.': 'Need help.',
+};
