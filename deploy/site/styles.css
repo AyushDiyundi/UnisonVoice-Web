@@ -1,0 +1,151 @@
+/* Unison Voice website — shared design tokens and components.
+   Brand system: white bg, petrol primary, eis cards, nachtblau text;
+   ozean/cyan accents only on large elements. */
+@font-face{font-family:'Manrope';src:url('assets/fonts/Manrope.ttf') format('truetype');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Fraunces';src:url('assets/fonts/Fraunces-Italic.ttf') format('truetype');font-style:italic;font-weight:400;font-display:swap}
+:root{
+  --petrol:#1F7B9A; --ozean:#1595B6; --cyan:#16C4E3; --text:#21455C;
+  --eis:#EAF8FC; --weiss:#FFFFFF; --danger:#B3261E; --line:#E3EEF3;
+  --radius:16px;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{
+  font-family:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  background:var(--weiss);color:var(--text);line-height:1.6;
+}
+.accent{font-family:'Fraunces',serif;font-style:italic;font-weight:400}
+a{color:var(--petrol)}
+:focus-visible{outline:3px solid var(--ozean);outline-offset:2px}
+.skip{
+  position:absolute;left:-9999px;top:0;background:var(--petrol);color:#fff;
+  padding:10px 18px;border-radius:0 0 10px 0;z-index:10;font-weight:700;
+}
+.skip:focus{left:0}
+
+/* header */
+header{
+  display:flex;align-items:center;gap:14px;padding:14px clamp(16px,4vw,48px);
+  border-bottom:1px solid var(--line);
+}
+.logo{width:38px;height:38px;border-radius:10px;flex:none}
+.wordmark{font-size:19px;font-weight:800;letter-spacing:.14em}
+.wordmark b{font-weight:800}.wordmark span{font-weight:300;color:var(--petrol)}
+nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+nav a{
+  text-decoration:none;color:var(--text);font-weight:700;font-size:15px;
+  padding:10px 14px;border-radius:10px;
+}
+nav a:hover{background:var(--eis)}
+nav a[aria-current="page"]{color:var(--weiss);background:var(--petrol)}
+.lang{margin-left:8px;border:1.5px solid var(--petrol);border-radius:999px;
+  padding:8px 14px;font-weight:800;color:var(--petrol);text-decoration:none}
+@media (max-width:760px){
+  nav{position:static;width:100%;order:3;margin-left:0}
+  header{flex-wrap:wrap}
+}
+
+/* hero */
+.hero{padding:clamp(40px,8vw,96px) clamp(16px,4vw,48px);max-width:1200px;margin:0 auto}
+.hero h1{font-size:clamp(34px,5.5vw,64px);line-height:1.12;font-weight:800;max-width:15em}
+.hero .claim{margin-top:14px;font-size:clamp(17px,2vw,21px);font-weight:700;color:var(--petrol)}
+.hero p.lead{margin-top:18px;font-size:clamp(16px,1.6vw,19px);max-width:34em}
+.wave-hero{display:block;width:100%;max-width:880px;height:90px;margin-top:34px}
+.wave-hero path{stroke:var(--ozean);stroke-width:4;fill:none;stroke-linecap:round}
+@media (prefers-reduced-motion:no-preference){
+  .wave-hero .live{animation:waveShift 6s ease-in-out infinite alternate}
+  .paused .wave-hero .live{animation-play-state:paused}
+}
+@keyframes waveShift{from{transform:translateX(0)}to{transform:translateX(-46px)}}
+
+/* sections */
+section{padding:clamp(36px,6vw,72px) clamp(16px,4vw,48px)}
+section > .wrap{max-width:1100px;margin:0 auto}
+h2{font-size:clamp(24px,3vw,36px);font-weight:800;margin-bottom:18px}
+.cards{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:var(--eis);border-radius:var(--radius);padding:22px}
+.card h3{font-size:18px;font-weight:800;margin-bottom:8px}
+.card .step{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;
+  background:var(--petrol);color:#fff;font-weight:800;margin-bottom:12px}
+.cta{
+  display:inline-block;margin-top:26px;background:var(--petrol);color:#fff;
+  font-weight:800;font-size:17px;text-decoration:none;border-radius:14px;
+  padding:16px 28px;
+}
+.cta:hover{background:#186885}
+.leichte{
+  margin-top:26px;background:var(--eis);border-left:5px solid var(--ozean);
+  border-radius:12px;padding:16px 20px;font-size:15px;max-width:60em;
+}
+.leichte b{color:var(--text)}
+.note{font-size:12.5px;color:#5F7A88;margin-top:8px}
+
+/* roadmap */
+.roadmap{list-style:none;padding:0;margin:0;position:relative}
+.roadmap li{
+  display:flex;gap:16px;align-items:flex-start;padding:14px 0;
+  border-bottom:1px solid var(--line);
+}
+.roadmap li:last-child{border-bottom:0}
+.roadmap .dot{
+  flex:none;width:18px;height:18px;border-radius:50%;margin-top:5px;
+  background:var(--weiss);border:3px solid #C6D6DE;
+}
+.roadmap li.done .dot{background:var(--petrol);border-color:var(--petrol)}
+.roadmap li.now .dot{background:var(--cyan);border-color:var(--petrol);
+  box-shadow:0 0 0 6px rgba(22,196,227,.18)}
+.roadmap .when{color:#5F7A88;font-size:14px;margin-left:auto;white-space:nowrap}
+.roadmap li.now{background:var(--eis);border-radius:12px;padding-left:12px;padding-right:12px}
+.roadmap li.now b{color:var(--petrol)}
+
+/* footer */
+footer{
+  border-top:1px solid var(--line);padding:28px clamp(16px,4vw,48px);
+  font-size:13.5px;color:#5F7A88;
+}
+footer .wrap{max-width:1100px;margin:0 auto;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+footer a{color:var(--petrol)}
+
+/* scroll reveal (JS adds .in; without JS everything is visible) */
+@media (prefers-reduced-motion:no-preference){
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease-out,transform .5s ease-out}
+  .reveal.in{opacity:1;transform:none}
+}
+.no-js .reveal{opacity:1;transform:none}
+
+/* --- site pages beyond the mockup set --- */
+.legal-banner{
+  background:#FBEDEC;border:1.5px solid var(--danger);border-radius:12px;
+  padding:14px 18px;font-weight:700;color:var(--danger);margin-bottom:26px;
+}
+.avatar{
+  display:grid;place-items:center;width:96px;height:96px;border-radius:50%;
+  background:var(--petrol);color:#fff;font-weight:800;font-size:30px;
+  font-family:'Fraunces',serif;font-style:italic;
+}
+.teamgrid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.teamgrid .card{text-align:center}
+.teamgrid .avatar{margin:0 auto 12px}
+.contactlist{list-style:none;padding:0;max-width:32em}
+.contactlist li{
+  display:flex;justify-content:space-between;gap:12px;align-items:baseline;
+  padding:14px 0;border-bottom:1px solid var(--line);font-size:17px;
+}
+.contactlist .todo{color:#5F7A88;font-size:14px}
+
+/* Brand intro video (hero): muted, playsinline, once. Static logo fallback. */
+.intro-video { margin: 0 0 18px; text-align: center; }
+.intro-video video { width: 320px; max-width: 80%; border-radius: 14px; display: block; margin: 0 auto; }
+.intro-video--ended video, .intro-video--static video { display: none; }
+.intro-video--ended::before, .intro-video--static::before {
+  content: ""; display: block; width: 120px; height: 120px; margin: 0 auto;
+  background: url("assets/icon.png") center/contain no-repeat;
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro-video video { display: none; }
+  .intro-video::before {
+    content: ""; display: block; width: 120px; height: 120px; margin: 0 auto;
+    background: url("assets/icon.png") center/contain no-repeat;
+  }
+}
