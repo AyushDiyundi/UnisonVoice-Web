@@ -1,0 +1,3 @@
+# Static site: no build, publish the finished files as-is.
+[build]
+  publish = "deploy/site"
