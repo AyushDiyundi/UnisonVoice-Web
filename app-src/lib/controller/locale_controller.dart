@@ -2,8 +2,8 @@ import '../services/local_store.dart';
 
 /// UI language: 'de', 'en' or 'system'. Default is German regardless of the
 /// browser/device locale (German is the app's primary language; the
-/// Zweckbestimmung targets German users). Recognition and speech output
-/// remain German-only (Zweckbestimmung v1.0.1).
+/// German is the primary audience). Recognition and speech output
+/// remain German-only (product decision v1.0.1).
 class LocaleController {
   LocaleController(this._store);
 

@@ -21,7 +21,7 @@ double _contrast(Color a, Color b) {
 }
 
 void main() {
-  test('brand colors match the Notion palette', () {
+  test('brand colors match the brand palette', () {
     expect(Brand.tiefsee, const Color(0xFF081827));
     expect(Brand.nachtblau, const Color(0xFF21455C));
     expect(Brand.petrol, const Color(0xFF1F7B9A));

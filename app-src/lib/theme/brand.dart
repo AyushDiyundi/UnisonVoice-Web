@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Brand colour tokens from the Notion "Design & Brand" palette (24.12.2026).
+/// Brand colour tokens from the "Design & Brand" palette (24.12.2026).
 /// Contrast facts (verified in test/brand_contrast_test.dart):
 /// - Weiß on Ozean is 3.5:1 → large text only.
 /// - Normal-size white text sits on Petrol (4.8:1) or Nachtblau (10.1:1).

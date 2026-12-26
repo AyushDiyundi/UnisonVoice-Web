@@ -24,7 +24,7 @@ class SecureKeyValueStore implements KeyValueStore {
 }
 
 /// Generates and persists the per-device token used to authenticate
-/// WebSocket sessions (prototype-grade; see docs/threat-model.md).
+/// WebSocket sessions (prototype-grade).
 class DeviceIdentity {
   static const _tokenKey = 'device_token';
   static final Random _random = Random.secure();
