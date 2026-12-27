@@ -140,8 +140,9 @@
     badge.className = 'badge ' + item.status;
   }
 
-  // Navigate without reloading when possible so app state (consent) survives
-  // menu jumps; only items marked reload:true get a fresh app.
+  // Menu jumps are hash changes: the app keeps its state and its boot
+  // language (the page's language, passed as ?lang= at load). Items marked
+  // reload (onboarding/Restart) load a fresh app so the consent state resets.
   function navigate(item) {
     if (item.reload) {
       iframe.src = APP + '?lang=' + (EN ? 'en' : 'de') + '&r=' + Date.now();
@@ -164,13 +165,6 @@
 
   iframe.addEventListener('load', function () {
     loading.classList.add('hidden');
-    // After a fresh load the router is at its initial location; apply the
-    // item's route once the app can react to hash changes.
-    if (current && !current.reload) {
-      window.setTimeout(function () {
-        try { iframe.contentWindow.location.hash = current.url; } catch (err) { /* ignore */ }
-      }, 300);
-    }
   });
 
   document.getElementById('restart').addEventListener('click', function () {

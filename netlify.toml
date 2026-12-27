@@ -12,3 +12,10 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "no-referrer"
     Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+
+# App routes: /app/talk etc. serve the app shell; the Flutter engine reads
+# the route from the URL path. Real files under /app/ are served as-is.
+[[redirects]]
+  from = "/app/*"
+  to = "/app/index.html"
+  status = 200

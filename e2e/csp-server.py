@@ -18,6 +18,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=os.path.abspath(ROOT), **kwargs)
 
+    def translate_path(self, path):
+        translated = super().translate_path(path)
+        # App route fallback (what the Netlify/Amplify rewrite does): a path
+        # under /app/ that is not a real file serves the app's index.html, so
+        # the Flutter engine can read its route from the URL path.
+        clean = path.split('?')[0].split('#')[0]
+        if clean.startswith('/app') and not os.path.exists(translated):
+            return super().translate_path('/app/index.html')
+        return translated
+
     def end_headers(self):
         self.send_header('Content-Security-Policy', CSP)
         self.send_header('X-Robots-Tag', 'noindex')

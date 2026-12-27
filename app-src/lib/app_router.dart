@@ -26,23 +26,6 @@ import 'ui/talk_screen.dart';
 /// App navigation. Real URL routes so the browser Back button pops within
 /// Flutter (no reload, no state loss) and every non-Talk screen has a
 /// visible back button.
-/// The locale the app starts in: an explicit Settings choice always wins;
-/// the demo pages' ?lang= parameter applies only as the starting default in
-/// DEMO_MODE builds (the app's own default stays German).
-Locale? resolveStartLocale({
-  required bool demoMode,
-  required String? langParam,
-  required String settingLanguage,
-  required bool hasStoredLanguage,
-}) {
-  if (hasStoredLanguage) {
-    return Locale(settingLanguage);
-  }
-  return demoMode && (langParam == 'de' || langParam == 'en')
-      ? Locale(langParam!)
-      : const Locale('de');
-}
-
 class AppScope extends StatefulWidget {
   const AppScope({super.key, this.store, this.consent, this.locale});
 
@@ -91,6 +74,14 @@ class _AppScopeState extends State<AppScope> {
         _training = MemoryTrainingStore();
       });
       await _locale!.load();
+      // Demo pages pass their language as ?lang=de|en; adopt it as the
+      // starting language when the user has not stored a choice yet.
+      if (kDemoMode && !_locale!.hasStoredLanguage) {
+        final langParam = Uri.base.queryParameters['lang'];
+        if (langParam == 'de' || langParam == 'en') {
+          _locale!.adoptLanguage(langParam!);
+        }
+      }
       _locale!.addListener(_onLocaleChanged);
       // Training store: separate SQLCipher DB, same key as the profile DB.
       // Falls back to the in-memory store when SQLCipher cannot open
@@ -123,12 +114,11 @@ class _AppScopeState extends State<AppScope> {
     if (mounted) setState(() {});
   }
 
-  Locale? get _localeOrNull => resolveStartLocale(
-        demoMode: kDemoMode,
-        langParam: Uri.base.queryParameters['lang'],
-        settingLanguage: locale.language,
-        hasStoredLanguage: locale.hasStoredLanguage,
-      );
+  Locale? get _localeOrNull => switch (locale.language) {
+        'de' => const Locale('de'),
+        'en' => const Locale('en'),
+        _ => null,
+      };
 
   GoRouter _buildRouter() {
     return GoRouter(

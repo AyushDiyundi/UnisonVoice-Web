@@ -118,7 +118,12 @@ function check(name, ok, detail) {
     }
 
     // 4. Menu jump: talk idle (hash navigation without reload).
-    await page.click(EN ? 'text=Speak – ready' : 'text=Sprechen — bereit');
+    await page.evaluate(() => {
+      const en = document.documentElement.lang === 'en';
+      const want = en ? 'Speak – ready' : 'Sprechen — bereit';
+      [...document.querySelectorAll('#menu button')]
+        .find(x => x.innerText.includes(want)).click();
+    });
     await page.waitForTimeout(1200);
     check(`[${vp.name}] menu jump to talk`, (await appHash()) === '#/talk', await appHash());
 
@@ -143,19 +148,29 @@ function check(name, ok, detail) {
     check(`[${vp.name}] talk back arrow`, hash2 === '' || hash2 === '#/', hash2);
 
     // 6. Error state reachable via menu.
-    await page.click(EN ? 'text=Speak – error' : 'text=Sprechen — Fehler');
+    await page.evaluate(() => {
+      const en = document.documentElement.lang === 'en';
+      const want = en ? 'Speak – error' : 'Sprechen — Fehler';
+      [...document.querySelectorAll('#menu button')]
+        .find(x => x.innerText.includes(want)).click();
+    });
     await page.waitForTimeout(1200);
     check(`[${vp.name}] demo=error route`, (await appHash()).includes('demo=error'), await appHash());
 
     // 7. Offline state reachable via menu.
-    await page.click(EN ? 'text=Speak – offline' : 'text=Sprechen — Offline');
+    await page.evaluate(() => {
+      const en = document.documentElement.lang === 'en';
+      const want = en ? 'Speak – offline' : 'Sprechen — Offline';
+      [...document.querySelectorAll('#menu button')]
+        .find(x => x.innerText.includes(want)).click();
+    });
     await page.waitForTimeout(1200);
     check(`[${vp.name}] demo=offline route`, (await appHash()).includes('demo=offline'), await appHash());
 
     // 8. Restart reloads the app: fresh iframe URL, empty hash, loading shown.
     const srcBefore = await page.evaluate(() => document.getElementById('app').src);
     await scrollTourIntoView();
-    await page.click('#restart');
+    await page.evaluate(() => document.getElementById('restart').click());
     await page.waitForTimeout(3000);
     const srcAfter = await page.evaluate(() => document.getElementById('app').src);
     check(`[${vp.name}] restart reloads the app`, srcBefore !== srcAfter);

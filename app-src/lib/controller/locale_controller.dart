@@ -30,9 +30,18 @@ class LocaleController {
     _notify();
   }
 
+  /// Adopts a language WITHOUT storing it — used by the demo pages' ?lang=
+  /// starting default. The Settings control then shows the effective
+  /// language, and an explicit choice (setLanguage) still wins and persists.
+  void adoptLanguage(String language) {
+    _language = language;
+    _notify();
+  }
+
   Future<void> setLanguage(String language) async {
     assert(['system', 'de', 'en'].contains(language));
     _language = language;
+    _hasStoredLanguage = true;
     await _store.setSetting('ui_language', language);
     _notify();
   }
