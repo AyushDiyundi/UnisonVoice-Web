@@ -10,10 +10,10 @@
 </p>
 
 <p align="center">
-  <a href="deploy/site/assets/logo-entre.mp4"><img src=".github/assets/demo-preview.gif" alt="Unison Voice intro animation" width="420"></a>
+  <img src=".github/assets/demo-preview.gif" alt="Unison Voice intro animation" width="420">
 </p>
 
-<p align="center"><a href="deploy/site/assets/logo-entre.mp4">▶ Full intro video (MP4)</a></p>
+<p align="center"><a href="deploy/site/assets/logo-entre.webp">▶ Intro animation (animated WebP)</a></p>
 
 <p align="center"><a href="https://unisonvoice.netlify.app/">🌐 Live website</a></p>
 
