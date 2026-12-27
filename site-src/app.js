@@ -15,7 +15,7 @@
 
   // status: ok = real app behaviour · sim = simulated speech/voice · plan = planned, not built
   var ITEMS = [
-    { group: 'Einwilligung & Start', groupEn: 'Consent & Start', id: 'onboarding', label: 'Einwilligung (beide Schalter aus)', labelEn: 'Consent (both switches off)', url: APP, reload: true, status: 'ok',
+    { group: 'Einwilligung & Start', groupEn: 'Consent & Start', id: 'onboarding', label: 'Einwilligung (beide Schalter aus)', labelEn: 'Consent (both switches off)', url: '#/', status: 'ok',
       de: 'Erster Start: zwei getrennte Erlaubnisse (Cloud-Verarbeitung, Speichern). Beide Schalter aus = Offline-Modus. Nichts ist vorausgewählt.',
       en: 'First start: two separate consents (cloud processing, storing). Both off = offline mode. Nothing is pre-selected.' },
     { group: 'Einwilligung & Start', groupEn: 'Consent & Start', id: 'home', label: 'Start', labelEn: 'Home', url: '#/', status: 'ok',
@@ -167,8 +167,11 @@
     loading.classList.add('hidden');
   });
 
+  // Restart is the one control that DOES reload: it resets everything
+  // (consent included) — that is its purpose.
   document.getElementById('restart').addEventListener('click', function () {
-    go(ITEMS[0]);
+    iframe.src = APP + '?lang=' + (EN ? 'en' : 'de') + '&r=' + Date.now();
+    showLoading();
   });
 
   document.querySelectorAll('.sizebtn').forEach(function (b) {

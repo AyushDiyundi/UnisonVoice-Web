@@ -117,6 +117,53 @@ function check(name, ok, detail) {
         menuText.includes('Sprechen — bereit'), menuText.slice(0, 80));
     }
 
+    // 3b. Permission survival: allow both consents, then click EVERY menu
+    // item in turn — none may reload the app (the r= cache-buster must stay
+    // constant), so the granted permissions survive every jump.
+    // Tap both consent switches (scroll the onboarding list to reach them).
+    await page.evaluate(() => {
+      const f = document.getElementById('app');
+      f.contentWindow.scrollTo(0, 0);
+    });
+    await page.waitForTimeout(400);
+    b = await iframeBox();
+    await page.mouse.click(b.x + b.width * 0.33, b.y + b.height * 0.60);
+    await page.waitForTimeout(500);
+    await page.evaluate(() => {
+      const f = document.getElementById('app');
+      f.contentWindow.scrollTo(0, 99999);
+    });
+    await page.waitForTimeout(400);
+    b = await iframeBox();
+    await page.mouse.click(b.x + b.width * 0.33, b.y + b.height * 0.60);
+    await page.waitForTimeout(500);
+    const rBefore = await page.evaluate(() =>
+      (document.getElementById('app').contentWindow.location.search.match(/r=(\d+)/) || ['', ''])[1]);
+    for (const label of (EN
+        ? ['Consent (both switches off)', 'Home', 'Speak – ready', 'Speak – listening',
+           'Speak – processing', 'Review (result)', 'Speak – error', 'Speak – offline',
+           'Words (glossary)', 'Settings', 'Settings – privacy', 'View / Export data']
+        : ['Einwilligung (beide Schalter aus)', 'Start', 'Sprechen — bereit', 'Sprechen — hört zu',
+           'Sprechen — verarbeitet', 'Prüfen (Ergebnis)', 'Sprechen — Fehler', 'Sprechen — Offline',
+           'Wörter (Glossar)', 'Einstellungen', 'Einstellungen — Datenschutz', 'Daten ansehen / Export'])) {
+      await page.evaluate((label) => {
+        const b = [...document.querySelectorAll('#menu button')]
+          .find(x => x.innerText.includes(label));
+        if (b) b.click();
+      }, label);
+      await page.waitForTimeout(900);
+      const rNow = await page.evaluate(() =>
+        (document.getElementById('app').contentWindow.location.search.match(/r=(\d+)/) || ['', ''])[1]);
+      check(`[${vp.name}] no reload on ` + label, rNow === rBefore, rNow + ' vs ' + rBefore);
+    }
+    // Restart DOES reload (by design: it resets everything).
+    await page.evaluate(() => document.getElementById('restart').click());
+    await page.waitForTimeout(2000);
+    const rAfterRestart = await page.evaluate(() =>
+      (document.getElementById('app').contentWindow.location.search.match(/r=(\d+)/) || ['', ''])[1]);
+    check(`[${vp.name}] restart reloads (resets)`, rAfterRestart !== rBefore);
+    await page.waitForTimeout(11000); // splash again
+
     // 4. Menu jump: talk idle (hash navigation without reload).
     await page.evaluate(() => {
       const en = document.documentElement.lang === 'en';
