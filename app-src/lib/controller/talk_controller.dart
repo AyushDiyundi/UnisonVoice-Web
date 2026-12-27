@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show unawaited;
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -32,6 +33,9 @@ class TalkController extends ChangeNotifierBase {
   /// without microphone permission).
   final AudioCapture? _capture;
   StreamSubscription<void>? _captureSub;
+  StreamController<Uint8List>? _captureController;
+  bool _releaseRequested = false;
+  bool _captureReleased = false;
 
   TalkState _state = TalkState.idle;
   TranscriptResult? _result;
@@ -67,18 +71,42 @@ class TalkController extends ChangeNotifierBase {
   Future<void> startListening() async {
     if (_state == TalkState.listening) return;
     _state = TalkState.listening;
+    _releaseRequested = false;
+    _captureReleased = false;
     notifyListeners();
     await _router.startSession(cloudConsent: _cloudConsent);
 
     final capture = _capture;
     if (capture != null) {
       // Real mic: every PCM frame goes to the router (shadow buffer + engine)
-      // and its RMS drives the waveform.
-      _captureSub = (await _streamCapture(capture)).listen((frame) {
+      // and its RMS drives the waveform. The mic is stopped as soon as
+      // starting finishes if the user already released (or on failure).
+      _releaseRequested = false;
+      final frames = StreamController<Uint8List>();
+      _captureController = frames;
+      _captureSub = frames.stream.listen((frame) {
         _router.recordFrame(frame);
         _amplitudes.add(amplitudeOfPcm(frame));
         notifyListeners();
       });
+      try {
+        await capture.start(frames.add);
+      } on Object {
+        if (!_captureReleased) {
+          _captureReleased = true;
+          await capture.stop();
+        }
+        _teardownCapture();
+        rethrow;
+      }
+      if (_releaseRequested || _state != TalkState.listening) {
+        if (!_captureReleased) {
+          _captureReleased = true;
+          await capture.stop();
+        }
+        _teardownCapture();
+        return;
+      }
     } else {
       // Synthetic source (tests, web demo without mic permission): amplitude
       // frames every 90 ms keep the sine wave moving while the button is held.
@@ -99,12 +127,21 @@ class TalkController extends ChangeNotifierBase {
   /// a second trigger (button + long-press end) must not restart processing.
   void stopListening() {
     if (_state != TalkState.listening) return;
+    _releaseRequested = true;
     for (final timer in _frameTimerDisposers) {
       timer.cancel();
     }
     _frameTimerDisposers.clear();
     _captureSub?.cancel();
     _captureSub = null;
+    _captureController?.close();
+    _captureController = null;
+    // Fire-and-forget, once per start cycle: the fake resolves synchronously,
+    // the real mic stops asynchronously but nothing here needs to wait.
+    if (!_captureReleased) {
+      _captureReleased = true;
+      unawaited(_capture?.stop());
+    }
     _state = TalkState.processing;
     notifyListeners();
     _pending = Completer<TranscriptResult>();
@@ -130,14 +167,11 @@ class TalkController extends ChangeNotifierBase {
     notifyListeners();
   }
 
-  Stream<Uint8List> _streamCapture(AudioCapture capture) async* {
-    // AudioCapture pushes via callback; bridge it into a stream so the
-    // subscription lifecycle stays in one place.
-    final controller = StreamController<Uint8List>();
-    await capture.start(controller.add);
-    await for (final frame in controller.stream) {
-      yield frame;
-    }
+  void _teardownCapture() {
+    _captureSub?.cancel();
+    _captureSub = null;
+    _captureController?.close();
+    _captureController = null;
   }
 
   /// User picked a candidate / confirmed; returns the text to speak.
@@ -161,10 +195,15 @@ class TalkController extends ChangeNotifierBase {
 
   @override
   void dispose() {
+    _releaseRequested = true;
     for (final timer in _frameTimerDisposers) {
       timer.cancel();
     }
+    _frameTimerDisposers.clear();
     _captureSub?.cancel();
+    _captureController?.close();
+    _captureController = null;
+    unawaited(_capture?.stop());
     super.dispose();
   }
 }
