@@ -396,10 +396,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
     if (confirmed != true) return;
-    // Server deletion (password confirmed server-side), then local wipe.
-    await widget.authService.deleteAccount(_accountName!, password.text);
+    final messenger = ScaffoldMessenger.of(context);
+    // Server deletion decides: password confirmed server-side. Only on
+    // success is anything deleted locally (Art. 17 cascade).
+    final ok = await widget.authService.deleteAccount(_accountName!, password.text);
+    if (!ok) {
+      // Server rejection or offline: delete nothing, stay signed in.
+      messenger.showSnackBar(SnackBar(content: Text(l10n.deleteAccountFailed)));
+      return;
+    }
+    // Success: every training sample and audio file on the device goes —
+    // not only those matching the current pseudonym.
+    for (final sample in await widget.profileStore.samples()) {
+      if (sample.audioRef != null) {
+        await widget.profileStore.deleteAudio(sample.audioRef!);
+      }
+      await widget.profileStore.deleteSample(sample.id);
+    }
     await widget.store.deleteAllData();
     await widget.consent.withdrawAll();
+    password.dispose();
     if (mounted) setState(() => _accountName = null);
   }
 }

@@ -243,6 +243,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quickThanks => 'Thanks';
 
   @override
+  String get deleteAccountFailed =>
+      'Account deletion failed. Nothing was deleted. Try again when you are online.';
+
+  @override
   String get consentUnavailable => 'Not available yet';
 
   @override

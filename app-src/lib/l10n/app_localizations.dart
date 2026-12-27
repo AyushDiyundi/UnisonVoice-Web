@@ -545,6 +545,12 @@ abstract class AppLocalizations {
   /// **'Danke'**
   String get quickThanks;
 
+  /// No description provided for @deleteAccountFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Löschung ist fehlgeschlagen. Nichts wurde gelöscht. Versuche es erneut, wenn du online bist.'**
+  String get deleteAccountFailed;
+
   /// No description provided for @consentUnavailable.
   ///
   /// In de, this message translates to:

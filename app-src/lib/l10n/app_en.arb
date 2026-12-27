@@ -75,6 +75,7 @@
   "quickYes": "Yes",
   "quickNo": "No",
   "quickThanks": "Thanks",
+  "deleteAccountFailed": "Account deletion failed. Nothing was deleted. Try again when you are online.",
   "consentUnavailable": "Not available yet",
   "skip": "Later — offline only",
   "offlineOnlyHint": "If switch 1 is off, the app works offline. You can also start without giving consent.",

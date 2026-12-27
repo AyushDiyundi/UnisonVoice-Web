@@ -75,6 +75,7 @@
   "quickYes": "Ja",
   "quickNo": "Nein",
   "quickThanks": "Danke",
+  "deleteAccountFailed": "Die Löschung ist fehlgeschlagen. Nichts wurde gelöscht. Versuche es erneut, wenn du online bist.",
   "consentUnavailable": "Noch nicht verfügbar",
   "skip": "Später — nur offline nutzen",
   "offlineOnlyHint": "Ist Schalter 1 aus, arbeitet die App offline. Du kannst auch ohne Zustimmung starten.",

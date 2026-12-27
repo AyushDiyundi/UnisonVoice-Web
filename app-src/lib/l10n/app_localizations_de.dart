@@ -245,6 +245,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get quickThanks => 'Danke';
 
   @override
+  String get deleteAccountFailed =>
+      'Die Löschung ist fehlgeschlagen. Nichts wurde gelöscht. Versuche es erneut, wenn du online bist.';
+
+  @override
   String get consentUnavailable => 'Noch nicht verfügbar';
 
   @override
