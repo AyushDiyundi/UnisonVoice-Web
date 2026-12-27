@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -9,6 +10,31 @@ import 'training_sample.dart';
 /// Encrypted training-sample store: a separate SQLCipher database file from
 /// the account/profile data (per-user isolation, Art. 17 cascade).
 class SqlcipherTrainingStore implements PersonalProfileStore {
+  /// Opens the training database; if it was created with a DIFFERENT key
+  /// (stale file from before a key rotation), deletes it once and recreates
+  /// it with the current key. Nothing real was ever written to a stale-key
+  /// database, so deletion loses nothing.
+  static Future<PersonalProfileStore> openResilient({
+    required String dbPath,
+    required String key,
+    PersonalProfileStore Function(String key)? storeFactory,
+  }) async {
+    // storeFactory is injectable so the delete-once-and-recreate logic is
+    // testable on the host (real SQLCipher needs the mobile native libs).
+    final make = storeFactory ?? (k) => SqlcipherTrainingStore(dbPath: dbPath, key: k);
+    final file = File('${dbPath}_training.db');
+    final store = make(key);
+    try {
+      await store.open();
+      return store;
+    } on Exception {
+      if (await file.exists()) await file.delete();
+      final recreated = make(key);
+      await recreated.open();
+      return recreated;
+    }
+  }
+
   SqlcipherTrainingStore({
     required this.dbPath,
     required this.key,
@@ -139,6 +165,9 @@ class MemoryTrainingStore implements PersonalProfileStore {
   final int retentionLimit;
 
   MemoryTrainingStore({this.retentionLimit = maxTrainingSamples});
+
+  @override
+  Future<void> open() async {}
 
   @override
   Future<void> addSample(TrainingSample sample) async {

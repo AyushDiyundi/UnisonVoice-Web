@@ -18,6 +18,10 @@ class ProfileStoreFactory {
 
   final KeyValueStore? _storage;
 
+  /// The key used for the profile database of the last [open] call — the
+  /// training store must be opened with the same key.
+  String? lastKey;
+
   static const _dbKeyStorageKey = 'profile_db_key';
   static final Random _random = Random.secure();
 
@@ -27,7 +31,16 @@ class ProfileStoreFactory {
       await store.open();
       return store;
     }
-    final keyStore = _storage ?? SecureKeyValueStore();
+    final key = await resolveKey(_storage ?? SecureKeyValueStore());
+    final store = SqlcipherLocalStore(dbPath: 'unison_profile', key: key);
+    await store.open();
+    lastKey = key;
+    return store;
+  }
+
+  /// Reads the database key from storage or generates and persists a fresh
+  /// 64-hex one. Static so the key contract is testable without SQLCipher.
+  static Future<String> resolveKey(KeyValueStore keyStore) async {
     var key = await keyStore.read(_dbKeyStorageKey);
     if (key == null || !RegExp(r'^[0-9a-f]{64}$').hasMatch(key)) {
       key = List.generate(32, (_) => _random.nextInt(256))
@@ -35,8 +48,6 @@ class ProfileStoreFactory {
           .join();
       await keyStore.write(_dbKeyStorageKey, key);
     }
-    final store = SqlcipherLocalStore(dbPath: 'unison_profile', key: key);
-    await store.open();
-    return store;
+    return key;
   }
 }

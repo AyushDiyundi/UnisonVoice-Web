@@ -43,6 +43,9 @@ class TrainingSample {
 }
 
 abstract interface class PersonalProfileStore {
+  /// Opens the store (no-op for in-memory implementations).
+  Future<void> open();
+
   Future<void> addSample(TrainingSample sample);
   Future<List<TrainingSample>> samples();
   Future<int> sampleCount();

@@ -38,6 +38,7 @@ class AppScope extends StatefulWidget {
 }
 
 class _AppScopeState extends State<AppScope> {
+  final ProfileStoreFactory profileFactory = ProfileStoreFactory();
   LocalStore? _store;
   ConsentController? _consent;
   LocaleController? _locale;
@@ -62,7 +63,7 @@ class _AppScopeState extends State<AppScope> {
 
   Future<void> _initStore() async {
     try {
-      final opened = widget.store ?? await ProfileStoreFactory().open();
+      final opened = widget.store ?? await profileFactory.open();
       if (!mounted) return;
       setState(() {
         _store = opened;
@@ -78,9 +79,12 @@ class _AppScopeState extends State<AppScope> {
       // Falls back to the in-memory store when SQLCipher cannot open
       // (tests, web, missing native libs) — nothing persists then.
       try {
-        final key = await opened.setting('profile_db_key') ?? 'unison_dev_key';
-        final training = SqlcipherTrainingStore(dbPath: 'unison_profile', key: key);
-        await training.open();
+        // Same generated key the profile factory used (never a hard-coded
+        // fallback); a stale-key database is deleted once and recreated.
+        final training = await SqlcipherTrainingStore.openResilient(
+          dbPath: 'unison_profile',
+          key: profileFactory.lastKey!,
+        );
         _training = training;
       } on Exception {
         _training = MemoryTrainingStore();

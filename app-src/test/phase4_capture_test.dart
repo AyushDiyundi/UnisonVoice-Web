@@ -12,6 +12,9 @@ import 'package:unison_voice/services/training_sample.dart';
 
 /// In-memory PersonalProfileStore for capture tests (audio writer recorded).
 class MemoryProfileStore implements PersonalProfileStore {
+  @override
+  Future<void> open() async {}
+
   final List<TrainingSample> stored = [];
   final Map<String, Uint8List> audio = {};
   int retentionLimit = maxTrainingSamples;
