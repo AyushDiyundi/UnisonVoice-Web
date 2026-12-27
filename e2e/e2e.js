@@ -9,6 +9,7 @@ const { chromium } = require('playwright');
 
 const BASE = process.env.DEMO_URL || 'http://127.0.0.1:8123/demo/';
 const SHOTS = __dirname + '/../shots/e2e';
+const EN = BASE.includes('/en/');
 const VIEWPORTS = [
   { name: 'laptop', width: 1280, height: 800 },
   { name: 'phone', width: 390, height: 844 },
@@ -96,11 +97,28 @@ function check(name, ok, detail) {
     check(`[${vp.name}] tour back works`, await page.locator('#tour-step').isVisible());
     await page.click('#tour-next');
 
-    // 3. App: fresh load starts at the onboarding gate (hash empty, route '/').
+    // 3. App: fresh load starts at the onboarding gate (hash empty, route '/')
+    // and boots in the page's language (the iframe src carries ?lang=).
     check(`[${vp.name}] fresh load at onboarding gate`, (await appHash()) === '');
+    const iframeSrc = await page.evaluate(() => document.getElementById('app').getAttribute('src'));
+    const wantLang = EN ? 'lang=en' : 'lang=de';
+    check(`[${vp.name}] app boots in the page language`, iframeSrc.includes(wantLang), iframeSrc);
+    // The menu is fully in the page language: no German labels on EN, none of
+    // the EN labels on DE (the Flutter canvas itself has no readable DOM —
+    // its language is asserted by the app-src widget test).
+    const menuText = await page.evaluate(() => document.querySelector('#menu').innerText);
+    if (EN) {
+      check(`[${vp.name}] EN menu has no German labels`,
+        !menuText.includes('Sprechen') && !menuText.includes('Einwilligung') &&
+        menuText.includes('Speak – ready'), menuText.slice(0, 80));
+    } else {
+      check(`[${vp.name}] DE menu has no English labels`,
+        !menuText.includes('Speak – ready') && !menuText.includes('Consent (both') &&
+        menuText.includes('Sprechen — bereit'), menuText.slice(0, 80));
+    }
 
     // 4. Menu jump: talk idle (hash navigation without reload).
-    await page.click('text=Sprechen — bereit');
+    await page.click(EN ? 'text=Speak – ready' : 'text=Sprechen — bereit');
     await page.waitForTimeout(1200);
     check(`[${vp.name}] menu jump to talk`, (await appHash()) === '#/talk', await appHash());
 
@@ -125,12 +143,12 @@ function check(name, ok, detail) {
     check(`[${vp.name}] talk back arrow`, hash2 === '' || hash2 === '#/', hash2);
 
     // 6. Error state reachable via menu.
-    await page.click('text=Sprechen — Fehler');
+    await page.click(EN ? 'text=Speak – error' : 'text=Sprechen — Fehler');
     await page.waitForTimeout(1200);
     check(`[${vp.name}] demo=error route`, (await appHash()).includes('demo=error'), await appHash());
 
     // 7. Offline state reachable via menu.
-    await page.click('text=Sprechen — Offline');
+    await page.click(EN ? 'text=Speak – offline' : 'text=Sprechen — Offline');
     await page.waitForTimeout(1200);
     check(`[${vp.name}] demo=offline route`, (await appHash()).includes('demo=offline'), await appHash());
 
