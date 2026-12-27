@@ -1,3 +1,14 @@
 # Static site: no build, publish the finished files as-is.
 [build]
   publish = "deploy/site"
+
+# Security headers for every response (same policy as customHttp.yml,
+# plus HSTS). Netlify applies these to manual and git deploys alike.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-ancestors 'self'; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'"
+    X-Robots-Tag = "noindex"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
