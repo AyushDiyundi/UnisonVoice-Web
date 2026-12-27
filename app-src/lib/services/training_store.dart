@@ -27,8 +27,16 @@ class SqlcipherTrainingStore implements PersonalProfileStore {
     try {
       await store.open();
       return store;
-    } on Exception {
-      if (await file.exists()) await file.delete();
+    } on Exception catch (e) {
+      // Only a wrong-key / unreadable file justifies removing the database.
+      // SQLCipher reports it as "not a database"; anything else (I/O,
+      // permissions) must leave the file untouched for later diagnosis.
+      if (!e.toString().contains('not a database')) rethrow;
+      if (await file.exists()) {
+        final backup = File(
+            '${dbPath}_training.db.bak-${DateTime.now().millisecondsSinceEpoch}');
+        await file.rename(backup.path);
+      }
       final recreated = make(key);
       await recreated.open();
       return recreated;

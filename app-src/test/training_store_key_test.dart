@@ -46,6 +46,41 @@ void main() {
     );
     expect((await reopened.samples()), isEmpty,
         reason: 'the stale-key database was deleted once and recreated');
+    final backups = tmp.listSync()
+        .whereType<File>()
+        .where((f) => f.path.contains('_training.db.bak'))
+        .toList();
+    expect(backups, hasLength(1), reason: 'the old file is kept as a backup');
+    expect(await backups.single.readAsBytes(), [1],
+        reason: 'the backup preserves the stale file byte for byte');
+    expect(await File('${dbPath}_training.db').exists(), isTrue,
+        reason: 'a fresh database exists at the original path');
+  });
+
+  test('openResilient leaves the file untouched on unrelated errors', () async {
+    final sep = Platform.pathSeparator;
+    final dbPath = '${tmp.path}${sep}io-error';
+    // Seed the file, then make open() fail with an UNRELATED error.
+    await File('${dbPath}_training.db').writeAsString('k|s1');
+
+    await expectLater(
+      SqlcipherTrainingStore.openResilient(
+        dbPath: dbPath,
+        key: 'k',
+        storeFactory: (k) =>
+            _FakeKeyedStore(dbPath, k, failureMessage: 'disk I/O error'),
+      ),
+      throwsException,
+    );
+    final file = File('${dbPath}_training.db');
+    expect(await file.exists(), isTrue, reason: 'the file is untouched');
+    expect(await file.readAsString(), 'k|s1');
+    expect(
+        tmp.listSync()
+            .whereType<File>()
+            .where((f) => f.path.contains('.bak')),
+        isEmpty,
+        reason: 'no backup is created for unrelated errors');
   });
 
   test('openResilient keeps a database that matches the key', () async {
@@ -101,9 +136,11 @@ class _FakeKeyValueStore implements KeyValueStore {
 
 /// Fake store standing in for SQLCipher: the "database" file carries the key
 /// it was written with; open() throws when the key does not match (what
-/// SQLCipher does with a wrong-key database file).
+/// SQLCipher does with a wrong-key database file). [failureMessage] overrides
+/// the error so other failure kinds (I/O, permissions) can be simulated.
 class _FakeKeyedStore implements PersonalProfileStore {
-  _FakeKeyedStore(this.dbPath, this.key);
+  _FakeKeyedStore(this.dbPath, this.key, {this.failureMessage});
+  final String? failureMessage;
   final String dbPath;
   final String key;
 
@@ -111,10 +148,13 @@ class _FakeKeyedStore implements PersonalProfileStore {
 
   @override
   Future<void> open() async {
+    if (failureMessage != null) throw Exception(failureMessage!);
     if (await _file.exists()) {
       final content = await _file.readAsString();
       final parts = content.split('|');
-      if (parts.first != key) throw Exception('file is not a database');
+      if (parts.first != key) {
+        throw Exception(failureMessage ?? 'file is not a database');
+      }
       // Load what the previous instance stored (a real database would
       // decrypt its rows here).
       _samples.addAll(parts.length > 1 && parts[1].isNotEmpty
@@ -127,6 +167,9 @@ class _FakeKeyedStore implements PersonalProfileStore {
                 capturedAt: DateTime.utc(2026),
               ))
           : <TrainingSample>[]);
+    } else {
+      // A real database materialises its file on first open.
+      await _file.writeAsString('$key|');
     }
   }
 
