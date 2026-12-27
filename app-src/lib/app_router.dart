@@ -26,6 +26,26 @@ import 'ui/talk_screen.dart';
 /// App navigation. Real URL routes so the browser Back button pops within
 /// Flutter (no reload, no state loss) and every non-Talk screen has a
 /// visible back button.
+/// The locale the app starts in: a Settings choice always wins; the demo
+/// pages' ?lang= parameter applies only as the starting default in
+/// DEMO_MODE builds.
+Locale? resolveStartLocale({
+  required bool demoMode,
+  required String? langParam,
+  required String settingLanguage,
+}) {
+  switch (settingLanguage) {
+    case 'de':
+      return const Locale('de');
+    case 'en':
+      return const Locale('en');
+    default:
+      return demoMode && (langParam == 'de' || langParam == 'en')
+          ? Locale(langParam!)
+          : null;
+  }
+}
+
 class AppScope extends StatefulWidget {
   const AppScope({super.key, this.store, this.consent, this.locale});
 
@@ -106,19 +126,11 @@ class _AppScopeState extends State<AppScope> {
     if (mounted) setState(() {});
   }
 
-  /// Demo pages pass their language to the app (?lang=de|en), read only in
-  /// DEMO_MODE builds; the normal app keeps its system/settings default.
-  Locale? get _demoLocale {
-    if (!kDemoMode) return null;
-    final lang = Uri.base.queryParameters['lang'];
-    return (lang == 'de' || lang == 'en') ? Locale(lang!) : null;
-  }
-
-  Locale? get _localeOrNull => _demoLocale ?? switch (locale.language) {
-        'de' => const Locale('de'),
-        'en' => const Locale('en'),
-        _ => null,
-      };
+  Locale? get _localeOrNull => resolveStartLocale(
+        demoMode: kDemoMode,
+        langParam: Uri.base.queryParameters['lang'],
+        settingLanguage: locale.language,
+      );
 
   GoRouter _buildRouter() {
     return GoRouter(
