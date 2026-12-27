@@ -9,6 +9,11 @@ class LocaleController {
 
   final LocalStore _store;
   String _language = 'de';
+
+  /// True once a language was explicitly stored (a real Settings choice,
+  /// distinct from the German default).
+  bool _hasStoredLanguage = false;
+  bool get hasStoredLanguage => _hasStoredLanguage;
   final List<void Function()> _listeners = [];
 
   String get language => _language;
@@ -20,6 +25,7 @@ class LocaleController {
     final stored = await _store.setting('ui_language');
     if (stored == 'de' || stored == 'en' || stored == 'system') {
       _language = stored!;
+      _hasStoredLanguage = true;
     }
     _notify();
   }
